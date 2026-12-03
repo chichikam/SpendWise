@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SpendWise — Master Your Personal Finances &amp; Real-Time Sync</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            25: '#FAF7FE', 50: '#F5EFFF', 100: '#EFE6FD', 200: '#E0CEFD',
+            300: '#C4B5FD', 400: '#A78BFA', 500: '#8B5CF6', 600: '#7C3AED',
+            700: '#6D28D9', 800: '#5B21B6', 900: '#4C1D95',
+            royal: '#6D28D9', midnight: '#0B132B', navySlate: '#1C2541'
+          }
+        },
+        fontFamily: {
+          sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  }
+</script>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<style>
+  @keyframes floatSlow   { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
+  @keyframes floatMedium { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-18px) rotate(-1.5deg); } }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 25px -5px rgba(124,58,237,0.4), 0 0 10px -2px rgba(139,92,246,0.3); }
+    50%     { box-shadow: 0 0 40px 8px rgba(124,58,237,0.65), 0 0 20px 4px rgba(168,85,247,0.5); }
+  }
+  @keyframes shimmerWave { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+  @keyframes morphBlob {
+    0%,100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50%     { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+  @keyframes radarPing { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+
+  .animate-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+  .animate-float-med  { animation: floatMedium 4.8s ease-in-out infinite; }
+  .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+  .animate-morph      { animation: morphBlob 12s ease-in-out infinite; }
+  .radar-pulse::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 9999px;
+    background-color: #22c55e; animation: radarPing 2s cubic-bezier(0,0,0.2,1) infinite;
+  }
+  .shimmer-text {
+    background: linear-gradient(90deg, #0B132B 0%, #7C3AED 35%, #A78BFA 60%, #0F172A 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmerWave 6s infinite linear;
+  }
+  .glass-card {
+    background: rgba(250,247,254,0.88);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(196,181,253,0.6);
+  }
+  .glass-pill {
+    background: rgba(253,250,255,0.94);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -5px rgba(109,40,217,0.16), 0 0 1px 1px rgba(221,214,254,0.9);
+  }
+  .btn-shine-effect { position: relative; overflow: hidden; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .btn-shine-effect::before {
+    content: ''; position: absolute; top: 0; left: -120%; width: 80%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+    transition: all 0.6s ease;
+  }
+  .btn-shine-effect:hover::before { left: 140%; }
+  .btn-bounce-hover:hover  { transform: translateY(-3px) scale(1.03); }
+  .btn-bounce-hover:active { transform: translateY(1px) scale(0.98); }
+</style>
+
+<!-- Login / register logic -->
+<script type="module" src="auth.js"></script>
+</head>
+
+<body class="bg-gradient-to-b from-[#F5F0FF] via-[#FAF7FE] to-[#F1EAFF] text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand-300 selection:text-brand-900 min-h-screen flex flex-col justify-between">
+
+<!-- NAVBAR -->
+<header class="sticky top-0 z-50 w-full backdrop-blur-md bg-[#FAF7FE]/85 border-b border-brand-200/80 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <a aria-label="SpendWise Home" class="flex items-center gap-3 group rounded-lg p-1" href="#">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-midnight via-brand-royal to-brand-400 flex items-center justify-center shadow-lg shadow-brand-500/25 group-hover:rotate-6 group-hover:scale-105 transition-all duration-300">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-brand-midnight via-brand-navySlate to-brand-700 bg-clip-text text-transparent">SpendWise</span>
+        <span class="text-[10px] tracking-wider uppercase font-semibold text-brand-600 -mt-1">Automated Finance</span>
+      </div>
+    </a>
+
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFE7FE] border border-brand-200 text-xs font-semibold text-brand-900">
+        <span class="relative flex h-2 w-2">
+          <span class="radar-pulse relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span>M-Pesa Gateway Live</span>
+      </div>
+
+      <!-- id="open-auth-btn" is used by auth.js -->
+      <button id="open-auth-btn" type="button" class="btn-shine-effect btn-bounce-hover inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-brand-midnight via-brand-navySlate to-brand-royal shadow-md border border-brand-800 transition-all duration-200">
+        Login / Register
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow">
+
+  <!-- MOBILE SYNC BANNER -->
+  <section class="relative overflow-hidden bg-gradient-to-r from-brand-midnight via-[#1C2541] to-brand-royal text-white py-14 px-4 sm:px-6 shadow-2xl border-b border-brand-300/20">
+    <div class="absolute -top-24 -left-20 w-80 h-80 bg-brand-400/25 rounded-full blur-3xl animate-pulse pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-16 w-96 h-96 bg-brand-500/30 rounded-full blur-3xl animate-pulse pointer-events-none" style="animation-delay: 1.5s;"></div>
+    <div class="max-w-5xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
+      <div class="max-w-2xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-300/15 border border-brand-300/30 text-xs font-semibold uppercase tracking-wider text-purple-100">
+          <svg class="w-3.5 h-3.5 text-emerald-300 animate-spin" fill="none" stroke="currentColor" style="animation-duration: 4s;" viewBox="0 0 24 24">
+            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+          </svg>
+          Instant Notification Hook
+        </div>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">Get Real-Time Sync on Mobile!</h2>
+        <p class="text-base sm:text-lg text-purple-100/90 leading-relaxed">Install the SpendWise App to track M-Pesa SMS transactions automatically and sync live.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0">
+        <a class="btn-shine-effect btn-bounce-hover group relative inline-flex items-center justify-center px-8 py-4 rounded-full font-bold text-brand-midnight bg-gradient-to-r from-white via-[#FAF7FE] to-brand-100 shadow-xl text-base transition-all duration-300 border border-white/80" href="#download">
+          <svg class="w-5 h-5 mr-2.5 text-brand-royal" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Download App
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERO -->
+  <section class="relative pt-16 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-visible">
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-gradient-to-tr from-brand-300/35 via-brand-200/40 to-brand-400/25 rounded-full blur-3xl pointer-events-none -z-10 animate-morph"></div>
+
+    <div class="text-center max-w-3xl mx-auto space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFE7FE] text-brand-900 border border-brand-200 text-xs sm:text-sm font-semibold">
+        <span>✨</span><span>Zero manual data entry needed</span>
+      </div>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-brand-midnight tracking-tight leading-[1.15]">
+        Master Your <span class="shimmer-text">Personal Finances</span>
+      </h1>
+      <p class="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+        Track expenses, monitor cumulative spending, and stay under budget automatically.
+      </p>
+
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <!-- id="hero-get-started" is used by auth.js -->
+        <button id="hero-get-started" type="button" class="btn-shine-effect btn-bounce-hover animate-pulse-glow inline-flex items-center justify-center px-9 py-4 rounded-xl text-lg font-bold text-white bg-gradient-to-r from-brand-midnight via-brand-royal to-brand-500 shadow-xl transition-all duration-300">
+          Get Started
+          <svg class="w-5 h-5 ml-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <a class="inline-flex items-center justify-center px-6 py-4 rounded-xl text-sm font-bold text-brand-royal hover:text-brand-midnight hover:bg-[#EFE7FE] transition-all" href="#preview">
+          See Live Simulation →
+        </a>
+      </div>
+    </div>
+
+    <!-- SHOWCASE -->
+    <div id="preview" class="mt-16 sm:mt-20 relative max-w-5xl mx-auto">
+
+      <div class="absolute -top-10 left-2 sm:-left-8 z-30 animate-float-slow hidden sm:block cursor-pointer">
+        <div class="glass-pill rounded-2xl p-4 flex items-center gap-3.5 border border-brand-300/80 hover:scale-105 transition-transform shadow-xl">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-600 shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path>
+            </svg>
+          </div>
+          <div class="text-left pr-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-midnight">+ KES 2,500 received</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold uppercase">M-Pesa SMS</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium">Synced instantly • 2 seconds ago</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="absolute -bottom-6 right-2 sm:-right-8 z-30 animate-float-med hidden sm:block cursor-pointer">
+        <div class="glass-pill rounded-2xl p-4 flex items-center gap-3.5 border border-brand-300/80 hover:scale-105 transition-transform shadow-xl">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-royal shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="text-left pr-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-midnight">Weekly Budget Safe</span>
+              <span class="text-[10px] bg-[#EFE7FE] text-brand-800 px-1.5 py-0.5 rounded font-bold">78% Remaining</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium">Tracking cumulative outgoings automatically</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl shadow-brand-900/10 border border-brand-200/90 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-brand-200">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-extrabold text-brand-royal">Live Account Overview (Demo)</span>
+            <h3 class="text-2xl font-black text-brand-midnight">Personal Financial Dashboard</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-ping"></span>
+              Auto-sync Enabled
+            </span>
+            <button class="text-xs text-brand-royal hover:text-brand-midnight font-semibold px-3 py-1.5 rounded-lg border border-brand-300 bg-white/70 hover:bg-white transition" id="refreshSyncBtn" title="Simulate SMS event" type="button">
+              ↻ Simulate M-Pesa SMS
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <div class="p-5 rounded-2xl bg-[#F6F1FE] border border-brand-200 shadow-sm hover:border-brand-400 hover:shadow-md transition-all duration-300">
+            <div class="mb-3"><span class="text-xs font-bold uppercase text-slate-500">Total Tracked</span></div>
+            <div class="text-2xl font-black text-brand-midnight tracking-tight" id="cumulativeSpendDisplay">KES 48,250</div>
+            <p class="text-xs text-slate-500 mt-1 font-medium"><span class="text-emerald-600 font-bold">100% automatic</span> via M-Pesa SMS</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#F6F1FE] border border-brand-200 shadow-sm hover:border-brand-400 hover:shadow-md transition-all duration-300">
+            <div class="mb-3"><span class="text-xs font-bold uppercase text-slate-500">Monthly Budget</span></div>
+            <div class="text-2xl font-black text-brand-midnight tracking-tight">KES 75,000</div>
+            <div class="w-full bg-brand-100 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-brand-midnight via-brand-royal to-brand-400 h-full rounded-full" style="width: 64.3%"></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-2 font-medium">KES 26,750 remaining for month</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#F6F1FE] border border-brand-200 shadow-sm hover:border-brand-400 hover:shadow-md transition-all duration-300">
+            <div class="mb-3"><span class="text-xs font-bold uppercase text-slate-500">Sync Status</span></div>
+            <div class="text-2xl font-black text-emerald-600 flex items-center gap-2">
+              Connected
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 font-medium">SpendWise App background listener</p>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-brand-200">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-sm font-bold text-brand-midnight uppercase tracking-wider">Latest M-Pesa Synchronized Records</h4>
+          </div>
+          <div class="space-y-3" id="transactionStream">
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/70 hover:bg-white border border-brand-200/80 transition-all">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-brand-100 text-brand-royal flex items-center justify-center text-xs">🛒</div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Supermarket Checkout (Paybill 247247)</p>
+                  <p class="text-xs text-slate-500">Categorized: Groceries &amp; Essentials</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-rose-600">- KES 1,420</span>
+                <p class="text-[11px] text-slate-400">12:34 PM • Auto-logged</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/70 hover:bg-white border border-brand-200/80 transition-all">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">☕</div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Java House Café (Buy Goods 98112)</p>
+                  <p class="text-xs text-slate-500">Categorized: Dining Out</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-rose-600">- KES 650</span>
+                <p class="text-[11px] text-slate-400">10:15 AM • Auto-logged</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 text-center max-w-5xl mx-auto">
+      <div class="p-6 rounded-2xl bg-[#FAF7FE] border border-brand-200 hover:border-brand-300 hover:bg-white hover:shadow-xl transition-all duration-300">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EFE7FE] text-brand-royal flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-brand-midnight mb-2">Track Expenses</h3>
+        <p class="text-sm text-slate-600">Extracts sender, amount, reference code, and merchant effortlessly from incoming SMS messages without typing.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-[#FAF7FE] border border-brand-200 hover:border-brand-300 hover:bg-white hover:shadow-xl transition-all duration-300">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EFE7FE] text-brand-royal flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-brand-midnight mb-2">Monitor Cumulative Spending</h3>
+        <p class="text-sm text-slate-600">Visual breakdowns keep you informed on total expenditures over days, weeks, and months in one single tap.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-[#FAF7FE] border border-brand-200 hover:border-brand-300 hover:bg-white hover:shadow-xl transition-all duration-300">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-brand-midnight mb-2">Stay Under Budget</h3>
+        <p class="text-sm text-slate-600">Intelligent limits warn you before overspending happens so your financial goals remain solidly on course.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-brand-200/90 bg-[#F6F1FE]/80 backdrop-blur-md py-8 px-4 text-center">
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+    <div class="flex items-center gap-2">
+      <span class="font-extrabold text-brand-midnight">SpendWise</span>
+      <span>— Master Your Personal Finances</span>
+    </div>
+    <p class="text-xs text-slate-500">Automated M-Pesa SMS tracking &amp; real-time synchronization. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- AUTHENTICATION MODAL (all ids are used by auth.js) -->
+<div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[100]">
+  <div class="bg-white p-6 rounded-2xl w-96 max-w-[92vw] shadow-2xl relative border border-brand-200">
+    <button id="close-modal" type="button" class="absolute top-3 right-4 text-gray-500 hover:text-gray-800 font-bold text-2xl leading-none">&times;</button>
+    <h2 id="modal-title" class="text-xl font-bold mb-4 text-brand-royal">Login to SpendWise</h2>
+
+    <button id="google-signin-btn" type="button" class="w-full flex items-center justify-center gap-2 border border-gray-300 py-2 rounded-lg font-semibold text-sm text-gray-700 hover:bg-gray-50 transition mb-4">
+      <svg class="w-4 h-4" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="relative my-4 flex items-center justify-center">
+      <hr class="w-full border-gray-200">
+      <span class="absolute bg-white px-2 text-xs text-gray-400 font-bold">OR</span>
+    </div>
+
+    <form id="auth-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Email</label>
+        <input type="email" id="auth-email" required class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Password</label>
+        <input type="password" id="auth-password" required class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+      </div>
+
+      <p id="auth-error" class="text-red-500 text-xs hidden"></p>
+
+      <button type="submit" id="auth-submit-btn" class="w-full bg-brand-royal hover:bg-brand-800 text-white py-2 rounded font-bold transition">Login</button>
+    </form>
+
+    <p class="text-xs text-center mt-4 text-gray-600">
+      <span id="auth-toggle-msg">New to SpendWise?</span>
+      <button id="toggle-auth-mode" type="button" class="text-brand-royal font-bold underline ml-1">Register</button>
+    </p>
+  </div>
+</div>
+
+<!-- Demo simulation button on the landing preview (not connected to Firebase) -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const simulateBtn = document.getElementById('refreshSyncBtn');
+    const stream = document.getElementById('transactionStream');
+    const spendDisplay = document.getElementById('cumulativeSpendDisplay');
+    let baseSpend = 48250;
+    let eventIndex = 0;
+    const events = [
+      { title: "Java Coffee & Pastry", code: "Buy Goods 98112", amount: 480, icon: "☕" },
+      { title: "Uber Ride Home", code: "Paybill 585858", amount: 720, icon: "🚗" },
+      { title: "Pharmacy Medical", code: "Till 302010", amount: 950, icon: "💊" },
+      { title: "Artcaffé Lunch", code: "Paybill 778899", amount: 1350, icon: "🥗" }
+    ];
+
+    if (!simulateBtn || !stream) return;
+
+    simulateBtn.addEventListener('click', () => {
+      const item = events[eventIndex % events.length];
+      eventIndex++;
+      baseSpend += item.amount;
+      spendDisplay.textContent = 'KES ' + baseSpend.toLocaleString();
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-[#FAF7FE] border border-brand-300 transition-all transform scale-95 opacity-0';
+      row.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-brand-200 text-brand-royal flex items-center justify-center text-xs">${item.icon}</div>
+          <div>
+            <p class="text-sm font-bold text-slate-800">${item.title} (${item.code})</p>
+            <p class="text-xs text-brand-700 font-semibold">Just synced via M-Pesa SMS</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-sm font-bold text-rose-600">- KES ${item.amount.toLocaleString()}</span>
+          <p class="text-[11px] text-emerald-600 font-semibold">Just now • Live</p>
+        </div>`;
+      stream.insertBefore(row, stream.firstChild);
+
+      requestAnimationFrame(() => {
+        row.classList.remove('scale-95', 'opacity-0');
+        row.classList.add('scale-100', 'opacity-100');
+      });
+
+      if (stream.children.length > 4) stream.removeChild(stream.lastChild);
+    });
+  });
+</script>
+
+</body>
+</html>

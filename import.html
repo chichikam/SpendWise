@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise - Auto Import</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>SpendWise</h1>
+        <nav>
+            <a href="index.html">Dashboard</a> | 
+            <a href="import.html">Import SMS</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 
+            ===================================================================
+            SAMPLE TRANSACTION MESSAGES FOR TESTING / IMPORTING:
+            ===================================================================
+            1. M-Pesa Paybill / Till (Merchant Payment):
+               QJK389102K Confirmed. Ksh1,200.00 paid to Naivas Supermarket on 21/9/26 at 4:15 PM. New M-PESA balance is Ksh4,500.00. Transaction cost, Ksh0.00.
+
+            2. M-Pesa Send Money (Personal Transfer):
+               QJL592101M Confirmed. Ksh500.00 sent to JOHN DOE 0712345678 on 22/9/26 at 10:30 AM. New M-PESA balance is Ksh4,000.00.
+
+            3. Bank SMS (Card Transaction / Withdrawal):
+               Alert: Ksh 3,500.00 spent on your card ending 4321 at SHELL SERVICE STATION on 23/09/2026 14:20:00. Avail Bal: Ksh 25,400.00.
+            ===================================================================
+        -->
+
+        <section id="form-section">
+            <h2>Paste M-Pesa or Bank SMS</h2>
+            <p>Paste your transaction message below to automatically extract the expense details.</p>
+            
+            <textarea id="sms-input" rows="5" placeholder="e.g., QJK389102K Confirmed. Ksh1,200.00 paid to Naivas Supermarket on 21/9/26 at 4:15 PM..."></textarea>
+            
+            <button id="parse-btn" style="margin-top: 10px;">Extract & Save Expense</button>
+        </section>
+
+        <section id="list-section">
+            <h2>Parsed Preview</h2>
+            <div id="parsed-output">
+                <p><em>No message parsed yet.</em></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="import.js"></script>
+</body>
+</html>

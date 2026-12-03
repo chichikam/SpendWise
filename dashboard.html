@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SpendWise Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            navy: '#0B132B',
+            lavender: '#8B5CF6',
+            lavenderLight: '#EDE9FE',
+            lavenderAccent: '#7C3AED',
+          }
+        },
+        boxShadow: {
+          'soft-card': '0 10px 25px -5px rgba(109, 40, 217, 0.05), 0 8px 10px -6px rgba(109, 40, 217, 0.03)',
+          'hover-card': '0 20px 30px -10px rgba(109, 40, 217, 0.12)',
+        }
+      }
+    }
+  }
+</script>
+
+<!-- Chart.js must load BEFORE page.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="auth.js"></script>
+<script type="module" src="page.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F6F1EB; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes radarPulse {
+    0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+    70%  { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+  .animate-fade-in-up { animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+  .delay-500 { animation-delay: 500ms; }
+  .delay-600 { animation-delay: 600ms; }
+  .delay-700 { animation-delay: 700ms; }
+  .animate-radar { animation: radarPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+  .btn-shimmer { position: relative; overflow: hidden; }
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: linear-gradient(60deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 80%);
+    transform: rotate(25deg) translateY(-100%);
+    transition: transform 0.75s ease;
+    pointer-events: none;
+  }
+  .btn-shimmer:hover::after { transform: rotate(25deg) translateY(100%); }
+</style>
+</head>
+
+<body class="min-h-screen text-slate-800 flex flex-col antialiased" style="background-color: rgb(246, 241, 235);">
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-[#0B132B] border-b border-indigo-950/60 shadow-lg text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-lavenderAccent to-indigo-400 flex items-center justify-center shadow-md ring-2 ring-white/10">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="text-xl font-extrabold tracking-tight text-white block leading-tight">SpendWise</span>
+        <span class="text-[11px] font-medium tracking-wider text-purple-300/80 uppercase">Financial Dashboard</span>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3 sm:space-x-5">
+      <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+        <span class="relative flex h-2.5 w-2.5 mr-2 items-center justify-center">
+          <span class="animate-radar absolute inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+          <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-300"></span>
+        </span>
+        <span id="connection-status">Connecting...</span>
+      </div>
+
+      <div class="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
+        <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+        </svg>
+        <span class="text-xs font-medium text-slate-200" id="user-email-display"></span>
+      </div>
+
+      <button id="logout-btn" type="button" class="inline-flex items-center px-4 py-2 border border-purple-400/30 text-xs font-semibold rounded-lg text-purple-200 bg-purple-950/40 hover:bg-purple-900/60 hover:text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-sm">
+        <span>Logout</span>
+        <svg class="ml-1.5 w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+  <!-- KPI CARDS -->
+  <section aria-label="Quick Financial Indicators">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <div class="animate-fade-in-up delay-100 rounded-2xl p-6 border shadow-soft-card hover:shadow-hover-card transition-all duration-300" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">TOTAL EXPENSE</span>
+          <span class="p-2 rounded-xl bg-purple-50 text-brand-lavenderAccent">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4">
+          <span id="total-expense" class="text-3xl font-extrabold text-slate-900 tracking-tight">KES 0.00</span>
+        </div>
+        <div class="mt-3 text-xs text-slate-400">Updates live from your transactions</div>
+      </div>
+
+      <div class="animate-fade-in-up delay-200 rounded-2xl p-6 border shadow-soft-card hover:shadow-hover-card transition-all duration-300" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">TOTAL TRANSACTIONS</span>
+          <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4 flex items-baseline">
+          <span id="total-count" class="text-3xl font-extrabold text-brand-lavenderAccent tracking-tight">0</span>
+          <span class="ml-2 text-xs font-medium text-slate-500">recorded</span>
+        </div>
+        <div class="mt-3 text-xs text-slate-400"><span class="text-indigo-600 font-semibold mr-1.5">Active</span>Ledger status updated</div>
+      </div>
+
+      <div class="animate-fade-in-up delay-300 rounded-2xl p-6 border shadow-soft-card hover:shadow-hover-card transition-all duration-300" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">LATEST TRANSACTION</span>
+          <span class="p-2 rounded-xl bg-purple-50 text-purple-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4">
+          <p id="latest-transaction" class="text-xl font-bold text-slate-900 tracking-tight truncate">None</p>
+        </div>
+        <div class="mt-3 text-xs text-slate-400">Most recent entry</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTS AND FORMS -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- Bar chart -->
+    <article class="animate-fade-in-up delay-300 rounded-2xl p-6 border shadow-soft-card flex flex-col justify-between" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Transaction History</h2>
+            <p class="text-xs text-slate-400 font-medium">Categorized transaction breakdown</p>
+          </div>
+          <div class="flex items-center space-x-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+            <span class="w-3 h-3 rounded-sm bg-brand-lavender inline-block"></span>
+            <span>Amount (KES)</span>
+          </div>
+        </div>
+        <div class="w-full h-64 relative"><canvas id="expenseChart"></canvas></div>
+      </div>
+      <div class="pt-4 border-t border-slate-100 text-right">
+        <span class="text-xs text-slate-400">Values are shown in Kenya Shillings (KES)</span>
+      </div>
+    </article>
+
+    <!-- Line chart -->
+    <article class="animate-fade-in-up delay-400 rounded-2xl p-6 border shadow-soft-card flex flex-col justify-between" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Recent Spending Trend</h2>
+            <p class="text-xs text-slate-400 font-medium">Trajectory of cumulative expenditure</p>
+          </div>
+          <div class="flex items-center space-x-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+            <span class="w-3.5 h-1 rounded-full bg-emerald-500 inline-block"></span>
+            <span>Cumulative Expenditure</span>
+          </div>
+        </div>
+        <div class="w-full h-64 relative"><canvas id="spendingTrendChart"></canvas></div>
+      </div>
+      <div class="pt-4 border-t border-slate-100 text-right">
+        <span class="text-xs text-slate-400">Real-time expenditure tracking</span>
+      </div>
+    </article>
+
+    <!-- Budget setup -->
+    <article class="animate-fade-in-up delay-500 rounded-2xl p-6 border shadow-soft-card flex flex-col justify-between" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+      <div>
+        <div class="flex items-center space-x-2.5 mb-5">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 text-brand-lavenderAccent flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+              <path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Budget Setup</h2>
+            <p class="text-xs text-slate-400">Establish and adjust monthly spending thresholds</p>
+          </div>
+        </div>
+
+        <form id="budget-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="budget-input">Set Monthly Budget:</label>
+            <div class="relative rounded-xl shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">KES</div>
+              <input id="budget-input" name="monthly_budget" type="number" min="0" step="any" placeholder="e.g. 20000" class="block w-full pl-14 pr-4 py-2.5 border rounded-xl text-slate-900 placeholder-slate-400 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-lavenderAccent transition-all duration-200" style="background-color: rgb(241, 233, 224); border-color: rgb(223, 213, 203);"/>
+            </div>
+          </div>
+          <button class="btn-shimmer w-full py-2.5 px-4 bg-brand-lavenderAccent hover:bg-purple-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all duration-200 flex items-center justify-center space-x-2" type="submit">
+            <span>Set Budget</span>
+          </button>
+        </form>
+
+        <div class="mt-4 text-sm text-slate-600">
+          Current budget: <span id="budget-display" class="font-bold text-slate-900">KES 0.00</span>
+        </div>
+        <p id="budget-status" class="mt-2 p-3 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">No monthly budget set.</p>
+
+        <div class="mt-6 pt-5 border-t border-slate-100" data-purpose="quick-set-budget-group">
+          <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">Quick Set Budget:</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button class="py-2 px-3 text-xs font-semibold rounded-lg border border-purple-200/80 bg-purple-50/50 text-brand-lavenderAccent hover:bg-purple-100 transition-all duration-200" type="button">10,000</button>
+            <button class="py-2 px-3 text-xs font-semibold rounded-lg border border-purple-200/80 bg-purple-50/50 text-brand-lavenderAccent hover:bg-purple-100 transition-all duration-200" type="button">20,000</button>
+            <button class="py-2 px-3 text-xs font-semibold rounded-lg border border-purple-200/80 bg-purple-50/50 text-brand-lavenderAccent hover:bg-purple-100 transition-all duration-200" type="button">50,000</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Add transaction -->
+    <article class="animate-fade-in-up delay-600 rounded-2xl p-6 border shadow-soft-card flex flex-col justify-between" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+      <div>
+        <div class="flex items-center space-x-2.5 mb-5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Add Transaction</h2>
+            <p class="text-xs text-slate-400">Record a new income or expenditure item</p>
+          </div>
+        </div>
+
+        <form id="transaction-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="desc">Description</label>
+            <input id="desc" type="text" required placeholder="Description" class="block w-full px-4 py-2.5 border rounded-xl text-slate-900 placeholder-slate-400 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-lavenderAccent transition-all duration-200" style="background-color: rgb(241, 233, 224); border-color: rgb(223, 213, 203);"/>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="amount">Amount</label>
+              <div class="relative rounded-xl shadow-sm">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs font-semibold">KES</span>
+                <input id="amount" type="number" min="0" step="any" required placeholder="Amount" class="block w-full pl-12 pr-4 py-2.5 border rounded-xl text-slate-900 placeholder-slate-400 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-lavenderAccent transition-all duration-200" style="background-color: rgb(241, 233, 224); border-color: rgb(223, 213, 203);"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="type">Category</label>
+              <select id="type" class="block w-full px-3.5 py-2.5 border rounded-xl text-slate-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-lavenderAccent transition-all duration-200 cursor-pointer" style="background-color: rgb(241, 233, 224); border-color: rgb(223, 213, 203);">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button class="btn-shimmer w-full py-2.5 px-4 bg-brand-lavenderAccent hover:bg-purple-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all duration-200 flex items-center justify-center space-x-2" type="submit">
+              <span>Add Transaction</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+        <span>Synced with M-Pesa SMS</span>
+        <span class="text-emerald-600 font-medium flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+          Live sync ON
+        </span>
+      </div>
+    </article>
+  </section>
+
+  <!-- TRANSACTIONS TABLE -->
+  <section>
+    <article class="animate-fade-in-up delay-700 rounded-2xl p-6 border shadow-soft-card" style="background-color: rgb(250, 247, 242); border-color: rgb(232, 222, 212);">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-slate-900">All Transactions</h2>
+        <p class="text-xs text-slate-400 font-medium">Manual entries and M-Pesa SMS entries from the app</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200">
+              <th class="px-6 py-3">Code</th>
+              <th class="px-6 py-3">Recipient</th>
+              <th class="px-6 py-3">Amount</th>
+              <th class="px-6 py-3">Date</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-table-body" class="divide-y divide-slate-100">
+            <tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">No transaction records found.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t mt-12 py-6 text-center text-xs text-slate-400" style="background-color: rgb(239, 232, 224); border-color: rgb(226, 215, 204);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p>© 2025 SpendWise. Safe, Intelligent Money Management.</p>
+    <div class="flex items-center space-x-4 text-slate-500">
+      <a class="hover:text-brand-lavenderAccent" href="#privacy">Privacy Policy</a>
+      <span>•</span>
+      <a class="hover:text-brand-lavenderAccent" href="#terms">Terms of Service</a>
+      <span>•</span>
+      <a class="hover:text-brand-lavenderAccent" href="#support">Support</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Quick budget presets fill the budget input -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const budgetInput = document.getElementById('budget-input');
+    document.querySelectorAll('[data-purpose="quick-set-budget-group"] button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (budgetInput) {
+          budgetInput.value = btn.textContent.replace(/,/g, '').trim();
+          budgetInput.focus();
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
